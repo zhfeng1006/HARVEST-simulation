@@ -22,6 +22,7 @@ import numpy as np
 from threadpoolctl import threadpool_limits
 import harvest
 import r_backend
+from simulation import simulation_configuration
 from summarize import summarize_study, write_csv, write_json
 
 
@@ -68,13 +69,17 @@ def validate_configuration(config, classes):
 
 def load_configurations(args):
     requested = [3, 5] if args.classes == 'both' else [int(args.classes)]
-    location = Path(args.config)
-    if not location.is_absolute():
+    location = Path(args.config) if args.config else None
+    if location is not None and not location.is_absolute():
         location = ROOT / location
     configs, sources = {}, {}
     for classes in requested:
-        file = location / f'J{classes}.json' if location.is_dir() else location
-        config = json.loads(file.read_text(encoding='utf-8-sig'))
+        if location is None:
+            file = None
+            config = simulation_configuration(classes)
+        else:
+            file = location / f'J{classes}.json' if location.is_dir() else location
+            config = json.loads(file.read_text(encoding='utf-8-sig'))
         if args.reps is not None:
             config['replications'] = args.reps
         if args.master_seed is not None:
@@ -134,6 +139,8 @@ def run_study(configurations, configuration_sources, output, workers, keep_excha
         shutil.copy2(ROOT / name, archive / name)
         hashes[name] = source_hash(ROOT / name)
     for classes, file in configuration_sources.items():
+        if file is None:
+            continue
         archived = archive / 'config' / f'J{classes}.json'
         archived.parent.mkdir(exist_ok=True)
         shutil.copy2(file, archived)
@@ -194,7 +201,7 @@ def run_study(configurations, configuration_sources, output, workers, keep_excha
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--classes', choices=['3', '5', 'both'], default='both')
-    parser.add_argument('--config', '--config-dir', default='config', help='Configuration directory containing J3.json/J5.json, or a single-class JSON file.')
+    parser.add_argument('--config', '--config-dir', help='Optional configuration JSON file or directory; defaults to the settings in simulation.py.')
     parser.add_argument('--reps', type=positive_integer, help='Number of repetitions, e.g. 20 or 500; otherwise use each configuration.')
     parser.add_argument('--workers', type=positive_integer, default=4)
     parser.add_argument('--master-seed', type=int)
