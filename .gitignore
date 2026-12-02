@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+_r_exchange_tmp/
+.venv/
+results/run*/
+results/replay/

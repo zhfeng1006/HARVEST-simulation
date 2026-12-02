@@ -1,0 +1,6 @@
+numpy==2.4.6
+scipy==1.15.3
+scikit-learn==1.6.1
+osqp==1.0.4
+joblib==1.6.0
+threadpoolctl==3.8.0
