@@ -13,5 +13,3 @@ This code is written in Python and R. The files have the following roles.
 - `config/J3.json`: Configuration file for the three-category simulation.
 - `config/J5.json`: Configuration file for the five-category simulation.
 - `requirements.txt`: Lists Python dependencies.
-- `assessment_results.zip`: Contains saved simulation outputs.
-- `SHA256SUMS.txt`: Lists file checksums.
